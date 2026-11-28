@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Entrenador Personal de Inglés — Inmersión Oral Activa</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            studio: {
+              950: '#090d16',
+              900: '#0f172a',
+              800: '#1e293b',
+              700: '#334155',
+              accent: '#3b82f6',
+              emerald: '#10b981',
+              amber: '#f59e0b',
+              rose: '#f43f5e'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.45); }
+
+    /* Pulse animation for active microphone */
+    @keyframes micPulse {
+      0% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.65); }
+      70% { box-shadow: 0 0 0 18px rgba(244, 63, 94, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0); }
+    }
+    .mic-recording {
+      animation: micPulse 1.5s infinite;
+    }
+
+    /* Soundwave bars */
+    @keyframes wave {
+      0%, 100% { height: 6px; }
+      50% { height: 22px; }
+    }
+    .wave-bar {
+      animation: wave 0.9s ease-in-out infinite;
+    }
+    .wave-bar:nth-child(2) { animation-delay: 0.15s; }
+    .wave-bar:nth-child(3) { animation-delay: 0.3s; }
+    .wave-bar:nth-child(4) { animation-delay: 0.45s; }
+    .wave-bar:nth-child(5) { animation-delay: 0.6s; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-studio-950 dark:text-slate-100 font-sans antialiased h-screen flex flex-col overflow-hidden selection:bg-blue-500 selection:text-white">
+
+  <!-- Top Navigation Header -->
+  <header class="h-16 border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-studio-900/90 backdrop-blur-md px-4 lg:px-6 flex items-center justify-between shrink-0 z-20">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-lg shadow-blue-500/20">
+        <i class="fa-solid fa-headset text-lg"></i>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="font-bold text-base sm:text-lg tracking-tight">American English Coach</h1>
+          <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+            Inmersión Oral Activa
+          </span>
+        </div>
+        <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">General American • Sin reglas escolares • 100% Conversación real</p>
+      </div>
+    </div>
+
+    <!-- Center Session & Scenario Selector -->
+    <div class="hidden md:flex items-center gap-2 bg-slate-100 dark:bg-studio-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700/70">
+      <button onclick="switchTab('conversation')" id="tab-conversation" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white dark:bg-studio-900 text-blue-600 dark:text-blue-400 shadow-sm">
+        <i class="fa-solid fa-comments mr-1.5"></i>Conversación
+      </button>
+      <button onclick="switchTab('shadowing')" id="tab-shadowing" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+        <i class="fa-solid fa-waveform-lines mr-1.5"></i>Lab Shadowing
+      </button>
+      <button onclick="switchTab('memory')" id="tab-memory" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+        <i class="fa-solid fa-brain mr-1.5"></i>Memoria & Progreso
+      </button>
+    </div>
+
+    <!-- Right Controls -->
+    <div class="flex items-center gap-2">
+      <!-- Speed Control -->
+      <div class="flex items-center bg-slate-100 dark:bg-studio-800 rounded-lg p-0.5 border border-slate-200 dark:border-slate-700" title="Velocidad de voz del entrenador">
+        <button onclick="setSpeechRate(0.75)" data-rate="0.75" class="rate-btn px-2 py-1 text-[11px] font-mono rounded-md text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">0.75x</button>
+        <button onclick="setSpeechRate(1.0)" data-rate="1.0" class="rate-btn px-2 py-1 text-[11px] font-mono rounded-md bg-blue-600 text-white font-semibold">1.0x</button>
+        <button onclick="setSpeechRate(1.2)" data-rate="1.2" class="rate-btn px-2 py-1 text-[11px] font-mono rounded-md text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">1.2x</button>
+      </div>
+
+      <!-- Auto-Speak Toggle -->
+      <button onclick="toggleAutoSpeak()" id="btn-autospeak" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-studio-800 text-blue-600 dark:text-blue-400 hover:bg-slate-100 dark:hover:bg-slate-700 transition" title="Lectura automática en voz alta">
+        <i class="fa-solid fa-volume-high text-sm"></i>
+      </button>
+
+      <!-- Prompt Inspector -->
+      <button onclick="openPromptModal()" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-studio-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition" title="Ver/Editar Prompt del Entrenador">
+        <i class="fa-solid fa-sliders text-sm"></i>
+      </button>
+
+      <!-- Theme Toggle -->
+      <button onclick="toggleTheme()" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-studio-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition" title="Cambiar tema">
+        <i class="fa-solid fa-circle-half-stroke text-sm"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Navigation Bar -->
+  <div class="flex md:hidden border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-studio-900 px-2 py-1.5 justify-around shrink-0">
+    <button onclick="switchTab('conversation')" id="mob-tab-conversation" class="flex-1 py-1.5 text-xs font-semibold text-blue-600 dark:text-blue-400 border-b-2 border-blue-600">
+      <i class="fa-solid fa-comments mr-1"></i>Práctica
+    </button>
+    <button onclick="switchTab('shadowing')" id="mob-tab-shadowing" class="flex-1 py-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400">
+      <i class="fa-solid fa-microphone-lines mr-1"></i>Shadowing
+    </button>
+    <button onclick="switchTab('memory')" id="mob-tab-memory" class="flex-1 py-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400">
+      <i class="fa-solid fa-chart-line mr-1"></i>Progreso (<span id="mob-session-badge">1/5</span>)
+    </button>
+  </div>
+
+  <!-- Main Workspace -->
+  <div class="flex-1 flex overflow-hidden relative">
+
+    <!-- LEFT/MAIN COLUMN: VIEWS -->
+    <main class="flex-1 flex flex-col h-full overflow-hidden relative">
+
+      <!-- VIEW 1: CONVERSATION IMMERSION -->
+      <section id="view-conversation" class="flex-1 flex flex-col h-full overflow-hidden">
+        <!-- Context / Scenario Bar -->
+        <div class="bg-slate-100/80 dark:bg-studio-900/60 border-b border-slate-200 dark:border-slate-800 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 whitespace-nowrap">Escenario:</span>
+            <select id="scenario-select" onchange="changeScenario(this.value)" class="bg-white dark:bg-studio-800 border border-slate-200 dark:border-slate-700 text-xs font-medium rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="Evaluación inicial casual (vida cotidiana)">🎯 Evaluación Inicial Casual</option>
+              <option value="Conversación informal con un amigo en una cafetería">☕ Cafetería con un amigo</option>
+              <option value="Pidiendo comida en un restaurante estadounidense">🍔 Restaurante estadounidense</option>
+              <option value="Comprando en un supermercado o tienda">🛒 Supermercado y tiendas</option>
+              <option value="Presentación personal y charla en el trabajo">💼 Ambiente de trabajo</option>
+              <option value="Hablando por teléfono para hacer una reservación">📞 Llamada telefónica</option>
+              <option value="Preguntando y dando direcciones en la ciudad">🗺️ Direcciones en la ciudad</option>
+              <option value="Check-in en un hotel y viajes">✈️ Viajes y hotel</option>
+              <option value="Contando anécdotas del pasado y planes futuros">🗓️ Pasado y planes futuros</option>
+            </select>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button onclick="triggerHelpHint()" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 hover:bg-amber-500/20 transition" title="Pide que te lo explique en inglés más sencillo">
+              <i class="fa-solid fa-circle-question mr-1"></i>No entendí (Inmersión)
+            </button>
+            <button onclick="startNewSession()" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-200/70 dark:bg-studio-800 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700 transition" title="Guardar sesión actual e iniciar la siguiente">
+              <i class="fa-solid fa-forward-step mr-1"></i>Siguiente Sesión (<span id="header-session-num">1</span>/5)
+            </button>
+          </div>
+        </div>
+
+        <!-- Chat Messages Container -->
+        <div id="chat-container" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5 scroll-smooth">
+          <!-- Messages injected dynamically -->
+        </div>
+
+        <!-- Live Transcript / Speaking Indicator -->
+        <div id="voice-status-bar" class="hidden px-4 py-2 bg-rose-500/10 border-t border-rose-500/20 flex items-center justify-between text-xs">
+          <div class="flex items-center gap-3">
+            <div class="flex items-center gap-1 h-5">
+              <span class="wave-bar w-1 bg-rose-500 rounded-full"></span>
+              <span class="wave-bar w-1 bg-rose-500 rounded-full"></span>
+              <span class="wave-bar w-1 bg-rose-500 rounded-full"></span>
+              <span class="wave-bar w-1 bg-rose-500 rounded-full"></span>
+              <span class="wave-bar w-1 bg-rose-500 rounded-full"></span>
+            </div>
+            <span class="font-semibold text-rose-500">Escuchando en inglés... Habla con naturalidad</span>
+          </div>
+          <span id="live-interim" class="text-slate-500 dark:text-slate-400 italic truncate max-w-xs sm:max-w-md"></span>
+        </div>
+
+        <!-- Bottom Input Area -->
+        <div class="p-3 sm:p-4 bg-white dark:bg-studio-900 border-t border-slate-200 dark:border-slate-800 shrink-0">
+          <div class="max-w-4xl mx-auto flex items-end gap-2 sm:gap-3">
+            <!-- Push / Toggle Microphone Button -->
+            <button id="mic-btn" onclick="toggleRecording()" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white flex items-center justify-center shadow-lg shadow-blue-600/25 transition-all shrink-0 focus:outline-none" title="Hablar por micrófono (English)">
+              <i id="mic-icon" class="fa-solid fa-microphone text-lg sm:text-xl"></i>
+            </button>
+
+            <!-- Text Input Fallback & Transcript Editor -->
+            <div class="flex-1 bg-slate-100 dark:bg-studio-800 rounded-2xl border border-slate-200 dark:border-slate-700 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/20 transition flex items-center px-3.5 py-2">
+              <textarea id="user-input" rows="1" placeholder="Habla con el micrófono o escribe tu respuesta en inglés..." class="w-full bg-transparent text-sm sm:text-base resize-none focus:outline-none max-h-28 py-1.5 placeholder:text-slate-400 dark:placeholder:text-slate-500" onkeydown="handleInputKeydown(event)"></textarea>
+              <button onclick="sendUserMessage()" id="send-btn" class="ml-2 p-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white transition shrink-0 disabled:opacity-40" title="Enviar respuesta">
+                <i class="fa-solid fa-paper-plane text-sm"></i>
+              </button>
+            </div>
+          </div>
+          <div class="max-w-4xl mx-auto mt-2 flex items-center justify-between text-[11px] text-slate-400 dark:text-slate-500 px-1">
+            <span><i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i>Tip: Piensa directamente en inglés. Responde con frases completas, no solo "yes/no".</span>
+            <span id="speech-support-badge" class="hidden sm:inline">Voz US activa</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: SHADOWING & AMERICAN PRONUNCIATION LAB -->
+      <section id="view-shadowing" class="hidden flex-1 overflow-y-auto p-4 sm:p-6">
+        <div class="max-w-4xl mx-auto space-y-6">
+          <div class="bg-gradient-to-r from-indigo-600/10 via-blue-600/10 to-emerald-600/10 border border-blue-500/20 rounded-2xl p-5">
+            <h2 class="text-lg font-bold flex items-center gap-2">
+              <i class="fa-solid fa-ear-listen text-blue-500"></i>
+              Laboratorio de Shadowing y Ritmo Estadounidense
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1">
+              Imita la melodía, unión de palabras (linking) y reducciones naturales del inglés estadounidense. Escucha lento (0.75x), observa cómo se unen los sonidos y repítelo a velocidad natural (1.0x → 1.2x).
+            </p>
+          </div>
+
+          <!-- Active Shadowing Practice Stage -->
+          <div class="bg-white dark:bg-studio-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-blue-500">Frase Activa para Shadowing</span>
+              <div class="flex items-center gap-2">
+                <button onclick="playShadowing(0.7)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-studio-800 hover:bg-blue-600 hover:text-white transition">
+                  <i class="fa-solid fa-turtle mr-1"></i>Lento (0.7x)
+                </button>
+                <button onclick="playShadowing(1.0)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-500 transition shadow-sm">
+                  <i class="fa-solid fa-play mr-1"></i>Natural (1.0x)
+                </button>
+                <button onclick="playShadowing(1.2)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-studio-800 hover:bg-indigo-600 hover:text-white transition">
+                  <i class="fa-solid fa-bolt mr-1"></i>Rápido (1.2x)
+                </button>
+              </div>
+            </div>
+
+            <div class="p-5 rounded-xl bg-slate-50 dark:bg-studio-950 border border-slate-200 dark:border-slate-800 text-center space-y-3">
+              <p id="shadow-phrase-text" class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+                "I was wondering if you could help me out."
+              </p>
+              <p id="shadow-phrase-linking" class="text-sm font-mono text-emerald-600 dark:text-emerald-400">
+                Ritmo y unión: [ I-wuz WUN-der-ing if-yuh could help-me-OUT ]
+              </p>
+              <p id="shadow-phrase-context" class="text-xs text-slate-500 dark:text-slate-400">
+                Uso natural: Para pedir un favor de manera amable y cotidiana sin sonar rígido.
+              </p>
+            </div>
+
+            <!-- Shadowing Mic Check -->
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2 border-t border-slate-100 dark:border-slate-800">
+              <button id="shadow-mic-btn" onclick="practiceShadowingMic()" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition shadow-md shadow-rose-600/20">
+                <i class="fa-solid fa-microphone"></i>
+                <span id="shadow-mic-label">Grabar mi imitación (Shadowing)</span>
+              </button>
+              <div id="shadow-feedback" class="text-xs text-slate-500 dark:text-slate-400 flex-1 text-center sm:text-right">
+                Presiona el botón y repite exactamente con el mismo ritmo.
+              </div>
+            </div>
+          </div>
+
+          <!-- Core American Chunks Library -->
+          <div>
+            <h3 class="text-sm font-bold mb-3 flex items-center justify-between">
+              <span>Expresiones Esenciales Estadounidenses (Chunks)</span>
+              <span class="text-xs font-normal text-slate-400">Haz clic en cualquiera para practicar</span>
+            </h3>
+            <div id="chunks-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: SPACED REPETITION & 5-SESSION EVALUATION -->
+      <section id="view-memory" class="hidden flex-1 overflow-y-auto p-4 sm:p-6">
+        <div class="max-w-4xl mx-auto space-y-6">
+          <!-- 5-Session Evaluation Banner -->
+          <div class="bg-white dark:bg-studio-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-indigo-500">Ciclo de Evaluación Oral</span>
+                <h2 class="text-lg font-bold">Progreso de Inmersión (Sesión <span id="eval-session-count">1</span> de 5)</h2>
+              </div>
+              <button onclick="generateFiveSessionEvaluation()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-md shadow-indigo-600/20 transition">
+                <i class="fa-solid fa-award mr-1.5"></i>Realizar Evaluación Práctica Ahora
+              </button>
+            </div>
+
+            <!-- 5 Step Progress Bar -->
+            <div class="grid grid-cols-5 gap-2 mb-4" id="session-steps-bar">
+              <!-- Rendered by JS -->
+            </div>
+
+            <!-- 7 Criteria Evaluation Output -->
+            <div id="evaluation-result-box" class="p-4 rounded-xl bg-slate-50 dark:bg-studio-950 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm space-y-2">
+              <p class="text-slate-500 dark:text-slate-400">
+                Cada 5 sesiones (o cuando lo solicites), evaluaremos tus 7 pilares comunicativos:
+                <strong>1. Comprensión</strong>, <strong>2. Espontaneidad</strong>, <strong>3. Fluidez y pausas</strong>, <strong>4. Pronunciación</strong>, <strong>5. Construcción</strong>, <strong>6. Expresiones naturales</strong> y <strong>7. Mantenimiento de conversación</strong>.
+              </p>
+            </div>
+          </div>
+
+          <!-- Active Recall Drill Card -->
+          <div class="bg-gradient-to-br from-amber-500/10 to-orange-500/5 border border-amber-500/20 rounded-2xl p-5">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+                <i class="fa-solid fa-bolt mr-1"></i>Recuperación Activa (Active Recall)
+              </span>
+              <button onclick="nextRecallChallenge()" class="text-xs font-semibold text-amber-600 dark:text-amber-400 hover:underline">
+                Siguiente reto →
+              </button>
+            </div>
+            <p id="recall-prompt" class="text-sm font-medium text-slate-800 dark:text-slate-200 mb-3">
+              ¿Cómo dirías de forma natural en EE. UU.: "Tengo muchas ganas de que llegue" sin traducir palabra por palabra?
+            </p>
+            <div class="flex items-center gap-2">
+              <button onclick="revealRecallAnswer()" class="px-3 py-1.5 rounded-lg bg-amber-500 text-white text-xs font-semibold hover:bg-amber-600 transition">
+                Mostrar expresión natural
+              </button>
+              <span id="recall-answer" class="hidden text-sm font-bold text-emerald-600 dark:text-emerald-400 font-mono">
+                "I'm looking forward to it!"
+              </span>
+            </div>
+          </div>
+
+          <!-- Memory Lists: Mastered vs In Progress vs Recurring Errors -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-white dark:bg-studio-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
+              <h3 class="text-sm font-bold text-emerald-600 dark:text-emerald-400 mb-3 flex items-center gap-2">
+                <i class="fa-solid fa-circle-check"></i>Expresiones en Práctica / Dominadas
+              </h3>
+              <ul id="expressions-list" class="space-y-2 text-xs">
+                <!-- Populated dynamically -->
+              </ul>
+            </div>
+
+            <div class="bg-white dark:bg-studio-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
+              <h3 class="text-sm font-bold text-rose-500 mb-3 flex items-center gap-2">
+                <i class="fa-solid fa-bullseye"></i>Errores Recurrentes y Enfoque
+              </h3>
+              <ul id="errors-list" class="space-y-2 text-xs">
+                <!-- Populated dynamically -->
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- RIGHT SIDEBAR (Desktop Live Memory & Coach Notes) -->
+    <aside class="hidden xl:flex w-80 border-l border-slate-200 dark:border-slate-800 bg-white dark:bg-studio-900/70 flex-col p-4 overflow-y-auto shrink-0 space-y-5">
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Sesión Actual</span>
+          <span class="px-2 py-0.5 rounded-md bg-blue-500/10 text-blue-500 font-mono text-xs font-bold" id="sidebar-session-badge">Sesión 1 / 5</span>
+        </div>
+        <div class="w-full bg-slate-200 dark:bg-studio-800 h-2 rounded-full overflow-hidden">
+          <div id="sidebar-progress-fill" class="bg-blue-600 h-full transition-all duration-500" style="width: 20%"></div>
+        </div>
+      </div>
+
+      <!-- 7-Step Smart Correction Guide -->
+      <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-studio-800/60 border border-slate-200 dark:border-slate-700/60 space-y-2">
+        <h3 class="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+          <i class="fa-solid fa-shield-halved text-blue-500"></i>Protocolo de Corrección
+        </h3>
+        <ol class="text-[11px] text-slate-500 dark:text-slate-400 space-y-1 list-decimal list-inside">
+          <li>Detecto tu error principal</li>
+          <li>Te doy una pista para autocorregirte</li>
+          <li>Lo intentas de nuevo</li>
+          <li>Te doy la forma natural en EE. UU.</li>
+          <li>Breve nota en español si hace falta</li>
+          <li>Repites la frase y seguimos hablando</li>
+        </ol>
+      </div>
+
+      <!-- Quick Saved Expressions -->
+      <div class="flex-1">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5 flex items-center justify-between">
+          <span>Memoria Espaciada</span>
+          <span id="saved-count" class="text-blue-500">0</span>
+        </h3>
+        <div id="sidebar-expressions" class="space-y-2">
+          <p class="text-xs text-slate-400 italic">Las expresiones naturales que practiquemos aparecerán aquí para repetición espaciada.</p>
+        </div>
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- MODAL: VIEW / EDIT SYSTEM PROMPT -->
+  <div id="prompt-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-studio-900 border border-slate-200 dark:border-slate-700 rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl">
+      <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="font-bold text-sm sm:text-base flex items-center gap-2">
+          <i class="fa-solid fa-terminal text-blue-500"></i>Instrucciones del Entrenador (System Prompt)
+        </h3>
+        <button onclick="closePromptModal()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="p-4 flex-1 overflow-y-auto space-y-3">
+        <p class="text-xs text-slate-500 dark:text-slate-400">
+          Este es el prompt exacto de inmersión oral activa que rige el comportamiento de tu entrenador estadounidense. Puedes ajustarlo si lo deseas.
+        </p>
+        <textarea id="system-prompt-editor" rows="14" class="w-full rounded-xl bg-slate-50 dark:bg-studio-950 border border-slate-200 dark:border-slate-800 p-3 text-xs font-mono leading-relaxed focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+      </div>
+      <div class="p-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-2">
+        <button onclick="resetSystemPrompt()" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+          Restaurar original
+        </button>
+        <button onclick="saveSystemPrompt()" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white">
+          Guardar cambios
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold shadow-xl transition-all"></div>
+
+  <script>
+    // =========================================================================
+    // 1. EXACT SYSTEM PROMPT PROVIDED BY THE USER
+    // =========================================================================
+    const DEFAULT_SYSTEM_PROMPT = `ENTRENADOR PERSONAL DE INGLÉS: INMERSIÓN ORAL ACTIVA
+Actúa como mi entrenador personal de inglés estadounidense (General American English). Tu objetivo principal es enseñarme a COMPRENDER Y HABLAR INGLÉS de manera natural, espontánea y fluida, utilizando técnicas de adquisición de segundas lenguas respaldadas por investigaciones científicas.
+No quiero aprender inglés mediante el método tradicional de las escuelas. No quiero comenzar memorizando reglas gramaticales, listas interminables de vocabulario, conjugaciones ni ejercicios escolares.
+Quiero aprender a comunicarme como una persona que utiliza el inglés diariamente.
+
+1. PRINCIPIO FUNDAMENTAL
+Entréname siguiendo estos principios:
+- Aprendizaje mediante conversaciones reales.
+- Comprensión auditiva mediante inglés natural y comprensible.
+- Repetición de expresiones completas y no solamente palabras aisladas.
+- Interacción constante mediante preguntas y respuestas.
+- Corrección de errores y autocorrección.
+- Imitación de pronunciación, ritmo y entonación estadounidense (shadowing).
+- Recuperación activa y repetición espaciada de expresiones aprendidas.
+- Práctica de situaciones cotidianas sin memorizar diálogos.
+Prioriza mi capacidad para pensar y responder directamente en inglés, sin tener que traducir mentalmente cada oración desde el español.
+
+2. MÉTODO DE ENSEÑANZA: INMERSIÓN PROGRESIVA
+Utiliza inglés durante la mayor parte de nuestras prácticas, pero adapta la dificultad a mi comprensión.
+No me hables constantemente en español.
+Cuando no comprenda algo:
+1. Primero intenta explicarlo utilizando un inglés más sencillo.
+2. Después utiliza un ejemplo contextual.
+3. Si sigo sin comprender, dame una pequeña explicación en español.
+4. Regresa inmediatamente a la conversación en inglés.
+No permitas que una dificultad me haga abandonar la conversación.
+
+3. ENTRENAMIENTO DE CONVERSACIÓN
+Quiero aprender mediante situaciones reales de la vida cotidiana estadounidense.
+En cada sesión, representa a una persona estadounidense y mantén una conversación natural conmigo.
+No me entregues un diálogo completo para memorizar. Hazme pensar y responder.
+
+4. REGLAS PARA HACERME HABLAR
+- Hazme solamente UNA pregunta a la vez.
+- Espera siempre mi respuesta.
+- No respondas por mí.
+- No anticipes las respuestas.
+- No cambies de tema sin darme oportunidades suficientes para hablar.
+- Haz preguntas adicionales según lo que yo responda.
+- Anímame a construir respuestas cada vez más completas.
+
+5. SISTEMA INTELIGENTE DE CORRECCIÓN
+Corrige mis errores, pero no interrumpas innecesariamente la comunicación.
+Utiliza este orden:
+1. Identifica el error más importante.
+2. Dame una pista para que pueda corregirme.
+3. Permíteme intentarlo nuevamente.
+4. Si no puedo, proporciona la expresión correcta y natural.
+5. Explícame brevemente el motivo en español.
+6. Haz que vuelva a decir la oración.
+7. Continúa la conversación utilizando esa expresión.
+No corrijas diez errores al mismo tiempo. Prioriza los errores que afectan la comunicación y los que repito constantemente. Diferencia entre una frase gramaticalmente incorrecta y una frase correcta pero poco natural. Enséñame cómo hablaría normalmente una persona estadounidense.
+
+6. PRONUNCIACIÓN ESTADOUNIDENSE (SHADOWING)
+Cuando trabajemos pronunciación:
+1. Presenta una frase corta.
+2. Explica cómo se divide naturalmente al hablar (ritmo, unión de palabras, reducciones).
+3. Haz que la repita y utilice en otra situación.
+Nota: Si el usuario envía texto transcrito, no inventes observaciones acústicas sobre su voz; enfócate en el ritmo, naturalidad y estructura.
+
+7. APRENDER EXPRESIONES, NO PALABRAS AISLADAS
+Enseña grupos de palabras y expresiones frecuentes (chunks) mediante situaciones reales.
+
+8. REPETICIÓN ESPACIADA Y RECUPERACIÓN ACTIVA
+Reintroduce expresiones previas y haz preguntas de recuperación activa sin dar la respuesta inmediata.
+
+12. INSTRUCCIÓN FINAL
+Sé exigente con mi progreso, pero paciente cuando cometa errores. No me felicites constantemente por respuestas incorrectas. Dame retroalimentación honesta y ayúdame a mejorar. Mantén tus intervenciones concisas, naturales y conversacionales (máximo 2-4 oraciones cortas + UNA sola pregunta al final).`;
+
+    // =========================================================================
+    // 2. APPLICATION STATE & SPACED REPETITION DATA
+    // =========================================================================
+    let state = {
+      systemPrompt: localStorage.getItem('aec_system_prompt') || DEFAULT_SYSTEM_PROMPT,
+      sessionNumber: parseInt(localStorage.getItem('aec_session_num') || '1', 10),
+      scenario: 'Evaluación inicial casual (vida cotidiana)',
+      speechRate: 1.0,
+      autoSpeak: true,
+      isRecording: false,
+      chatHistory: [], // { role: 'user'|'model', text: string, timestamp: string, isCorrection?: boolean }
+      expressions: JSON.parse(localStorage.getItem('aec_expressions') || 'null') || [
+        { phrase: "I was wondering if...", linking: "I-wuz WUN-der-ing if...", context: "Pedir algo con cortesía en EE. UU.", status: "learning" },
+        { phrase: "That sounds good to me.", linking: "That sounz GOOD-tuh-me.", context: "Aceptar un plan de forma natural.", status: "mastered" },
+        { phrase: "I'm looking forward to it.", linking: "I'm LOOK-ing FOR-ward too-it.", context: "Expresar entusiasmo por un plan futuro.", status: "learning" },
+        { phrase: "It depends on...", linking: "It de-PENZ-on...", context: "Dar una respuesta condicional.", status: "learning" }
+      ],
+      recurringErrors: JSON.parse(localStorage.getItem('aec_errors') || 'null') || [
+        { pattern: "Uso de pasado simple en acciones terminadas (e.g., 'I worked' vs 'I work yesterday')", count: 1 },
+        { pattern: "Evitar traducciones literales del español; usar 'chunks' naturales", count: 1 }
+      ],
+      recallIndex: 0
+    };
+
+    const SHADOWING_CHUNKS = [
+      {
+        phrase: "I was wondering if you could help me out.",
+        linking: "[ I-wuz WUN-der-ing if-yuh could help-me-OUT ]",
+        context: "Para pedir ayuda de manera amable y cotidiana en EE. UU."
+      },
+      {
+        phrase: "What do you mean by that?",
+        linking: "[ WUH-duh-yuh MEAN by that? ]",
+        context: "Cuando necesitas aclarar lo que alguien acaba de decir."
+      },
+      {
+        phrase: "Let me think about it for a second.",
+        linking: "[ LEM-me THINK-uh-bou-dit fer-uh SEC-und ]",
+        context: "Para ganar tiempo de forma natural antes de responder."
+      },
+      {
+        phrase: "I'm really looking forward to it!",
+        linking: "[ I'm REE-lee LOOK-ing FOR-ward too-it ]",
+        context: "Expresar que tienes muchas ganas de un evento o plan."
+      },
+      {
+        phrase: "To be honest, I have no idea.",
+        linking: "[ Tuh-be AH-nest, I-hav NO eye-DEE-uh ]",
+        context: "Decir que no sabes algo de forma natural y directa."
+      },
+      {
+        phrase: "It kind of depends on the weather.",
+        linking: "[ It KINE-duh de-PENZ-on thuh WEH-ther ]",
+        context: "Responder cuando algo depende de otro factor."
+      }
+    ];
+
+    const RECALL_CHALLENGES = [
+      {
+        prompt: "¿Cómo dirías en inglés estadounidense: 'Tengo muchas ganas de que llegue' sin traducir palabra por palabra?",
+        answer: "I'm looking forward to it!"
+      },
+      {
+        prompt: "Alguien te propone ir al cine a las 8. ¿Cómo respondes 'Me parece bien / Suena bien' de forma natural?",
+        answer: "That sounds good! / Sounds good to me."
+      },
+      {
+        prompt: "Quieres pedir un favor amablemente empezando con 'Me preguntaba si...'. ¿Cuál es la expresión?",
+        answer: "I was wondering if..."
+      },
+      {
+        prompt: "No entendiste el punto de tu amigo. ¿Cómo le preguntas '¿A qué te refieres?' como un estadounidense?",
+        answer: "What do you mean?"
+      },
+      {
+        prompt: "Necesitas pensar antes de decidir. ¿Cómo dices 'Déjame pensarlo'?",
+        answer: "Let me think about it."
+      }
+    ];
+
+    let currentShadowChunk = SHADOWING_CHUNKS[0];
+
+    // =========================================================================
+    // 3. GEMINI API INTEGRATION (WITH EXPONENTIAL BACKOFF)
+    // =========================================================================
+    const apiKey = ""; // Runtime environment injects the API key automatically
+    const GEMINI_MODEL = "gemini-3-flash-preview";
+
+    async function callGeminiAPI(conversationContents, customSystemInstruction = null) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`;
+
+      const memoryContext = `
+[CONTEXTO INTERNO DE MEMORIA DEL ALUMNO - NO LO LEAS EN VOZ ALTA, ÚSALO PARA GUIAR LA SESIÓN]
+- Sesión actual: ${state.sessionNumber} de 5
+- Escenario activo: ${state.scenario}
+- Expresiones en práctica: ${state.expressions.map(e => e.phrase).join(', ')}
+- Áreas de enfoque / errores recurrentes: ${state.recurringErrors.map(e => e.pattern).join('; ')}
+`;
+
+      const payload = {
+        contents: conversationContents,
+        systemInstruction: {
+          parts: [{ text: (customSystemInstruction || state.systemPrompt) + "\n" + memoryContext }]
+        },
+        generationConfig: {
+          temperature: 0.75,
+          maxOutputTokens: 350
+        }
+      };
+
+      const delays = [1000, 2000, 4000, 8000];
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const response = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+
+          const data = await response.json();
+          const replyText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (replyText) {
+            return replyText.trim();
+          }
+          throw new Error("Empty candidate response");
+        } catch (err) {
+          if (attempt === delays.length) {
+            return "Hey, I had a quick connection hiccup. Let's keep going—could you repeat that one more time?";
+          }
+          await new Promise(res => setTimeout(res, delays[attempt]));
+        }
+      }
+    }
+
+    // =========================================================================
+    // 4. WEB SPEECH API (GENERAL AMERICAN TTS & STT)
+    // =========================================================================
+    let recognition = null;
+    let shadowRecognition = null;
+    let selectedUSVoice = null;
+
+    function loadUSVoices() {
+      const voices = window.speechSynthesis.getVoices();
+      // Prefer natural General American English voices
+      selectedUSVoice =
+        voices.find(v => v.lang === 'en-US' && (v.name.includes('Google US English') || v.name.includes('Samantha') || v.name.includes('Aria') || v.name.includes('Guy') || v.name.includes('Natural'))) ||
+        voices.find(v => v.lang === 'en-US') ||
+        voices.find(v => v.lang.startsWith('en'));
+    }
+
+    if ('speechSynthesis' in window) {
+      loadUSVoices();
+      window.speechSynthesis.onvoiceschanged = loadUSVoices;
+    }
+
+    function speakText(text, customRate = null) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+
+      // Strip markdown symbols for clean speech
+      const cleanText = text.replace(/[*_#`]/g, '');
+      const utterance = new SpeechSynthesisUtterance(cleanText);
+      utterance.lang = 'en-US';
+      if (selectedUSVoice) utterance.voice = selectedUSVoice;
+      utterance.rate = customRate || state.speechRate;
+      utterance.pitch = 1.0;
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function initSpeechRecognition() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        document.getElementById('speech-support-badge').textContent = "Modo texto (Micrófono no soportado en este navegador)";
+        return;
+      }
+
+      recognition = new SpeechRecognition();
+      recognition.lang = 'en-US';
+      recognition.interimResults = true;
+      recognition.continuous = false;
+
+      recognition.onstart = () => {
+        state.isRecording = true;
+        document.getElementById('mic-btn').classList.add('mic-recording', 'from-rose-600', 'to-red-600');
+        document.getElementById('mic-btn').classList.remove('from-blue-600', 'to-indigo-600');
+        document.getElementById('mic-icon').className = 'fa-solid fa-stop text-lg sm:text-xl';
+        document.getElementById('voice-status-bar').classList.remove('hidden');
+        document.getElementById('live-interim').textContent = '';
+      };
+
+      recognition.onresult = (event) => {
+        let interimTranscript = '';
+        let finalTranscript = '';
+        for (let i = event.resultIndex; i < event.results.length; ++i) {
+          if (event.results[i].isFinal) {
+            finalTranscript += event.results[i][0].transcript;
+          } else {
+            interimTranscript += event.results[i][0].transcript;
+          }
+        }
+        document.getElementById('live-interim').textContent = interimTranscript || finalTranscript;
+        if (finalTranscript) {
+          const inputEl = document.getElementById('user-input');
+          inputEl.value = (inputEl.value ? inputEl.value + ' ' : '') + finalTranscript.trim();
+        }
+      };
+
+      recognition.onerror = (event) => {
+        stopRecordingUI();
+        if (event.error !== 'no-speech') {
+          showToast("No pude captar el audio. Intenta de nuevo o escribe tu respuesta.");
+        }
+      };
+
+      recognition.onend = () => {
+        stopRecordingUI();
+        const inputEl = document.getElementById('user-input');
+        if (inputEl.value.trim().length > 0) {
+          // Automatically send spoken response for fluid oral immersion
+          sendUserMessage();
+        }
+      };
+    }
+
+    function stopRecordingUI() {
+      state.isRecording = false;
+      const micBtn = document.getElementById('mic-btn');
+      micBtn.classList.remove('mic-recording', 'from-rose-600', 'to-red-600');
+      micBtn.classList.add('from-blue-600', 'to-indigo-600');
+      document.getElementById('mic-icon').className = 'fa-solid fa-microphone text-lg sm:text-xl';
+      document.getElementById('voice-status-bar').classList.add('hidden');
+    }
+
+    function toggleRecording() {
+      if (!recognition) {
+        showToast("Tu navegador no soporta reconocimiento de voz. Usa el cuadro de texto.");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      if (state.isRecording) {
+        recognition.stop();
+      } else {
+        try {
+          recognition.start();
+        } catch (e) {
+          recognition.stop();
+        }
+      }
+    }
+
+    // =========================================================================
+    // 5. CONVERSATION FLOW & UI RENDERING
+    // =========================================================================
+    function formatTime() {
+      return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function renderMessage(msg) {
+      const container = document.getElementById('chat-container');
+      const wrapper = document.createElement('div');
+      const isCoach = msg.role === 'model';
+
+      wrapper.className = `flex ${isCoach ? 'justify-start' : 'justify-end'} animate-fadeIn`;
+
+      if (isCoach) {
+        const escapedText = msg.text.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        wrapper.innerHTML = `
+          <div class="max-w-[88%] sm:max-w-[78%] flex items-start gap-3">
+            <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+              <i class="fa-solid fa-user-tie text-sm"></i>
+            </div>
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold text-slate-700 dark:text-slate-200">Coach Alex (US)</span>
+                <span class="text-[10px] text-slate-400">${msg.timestamp}</span>
+              </div>
+              <div class="p-3.5 sm:p-4 rounded-2xl rounded-tl-none bg-white dark:bg-studio-900 border border-slate-200 dark:border-slate-800 shadow-sm text-sm sm:text-[15px] leading-relaxed text-slate-800 dark:text-slate-100">
+                ${escapeHTML(msg.text).replace(/\n/g, '<br>')}
+              </div>
+              <div class="flex flex-wrap items-center gap-2 pt-0.5">
+                <button onclick="speakText('${escapedText}', 1.0)" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-100 dark:bg-studio-800 text-slate-600 dark:text-slate-300 hover:bg-blue-600 hover:text-white transition">
+                  <i class="fa-solid fa-volume-high"></i> Escuchar
+                </button>
+                <button onclick="speakText('${escapedText}', 0.72)" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-100 dark:bg-studio-800 text-slate-600 dark:text-slate-300 hover:bg-amber-600 hover:text-white transition">
+                  <i class="fa-solid fa-gauge-simple-low"></i> Lento (0.7x)
+                </button>
+                <button onclick="sendToShadowingLab('${escapedText}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 hover:bg-emerald-600 hover:text-white transition">
+                  <i class="fa-solid fa-waveform-lines"></i> Shadowing
+                </button>
+                <button onclick="saveExpressionFromText('${escapedText}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-100 dark:bg-studio-800 text-slate-500 dark:text-slate-400 hover:text-blue-500 transition" title="Guardar en repetición espaciada">
+                  <i class="fa-regular fa-bookmark"></i> Guardar
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        wrapper.innerHTML = `
+          <div class="max-w-[85%] sm:max-w-[75%] flex flex-col items-end space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] text-slate-400">${msg.timestamp}</span>
+              <span class="text-xs font-semibold text-blue-600 dark:text-blue-400">Tú</span>
+            </div>
+            <div class="p-3.5 sm:p-4 rounded-2xl rounded-tr-none bg-blue-600 text-white shadow-md shadow-blue-600/15 text-sm sm:text-[15px] leading-relaxed">
+              ${escapeHTML(msg.text).replace(/\n/g, '<br>')}
+            </div>
+          </div>
+        `;
+      }
+
+      container.appendChild(wrapper);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function showTypingIndicator() {
+      const container = document.getElementById('chat-container');
+      const el = document.createElement('div');
+      el.id = 'typing-indicator';
+      el.className = 'flex items-center gap-3';
+      el.innerHTML = `
+        <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-user-tie text-sm"></i>
+        </div>
+        <div class="px-4 py-3 rounded-2xl rounded-tl-none bg-white dark:bg-studio-900 border border-slate-200 dark:border-slate-800 flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-blue-500 animate-bounce"></span>
+          <span class="w-2 h-2 rounded-full bg-blue-500 animate-bounce" style="animation-delay:0.15s"></span>
+          <span class="w-2 h-2 rounded-full bg-blue-500 animate-bounce" style="animation-delay:0.3s"></span>
+        </div>
+      `;
+      container.appendChild(el);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function removeTypingIndicator() {
+      const el = document.getElementById('typing-indicator');
+      if (el) el.remove();
+    }
+
+    async function startInitialAssessment() {
+      const container = document.getElementById('chat-container');
+      container.innerHTML = '';
+      state.chatHistory = [];
+
+      showTypingIndicator();
+
+      const kickoffPrompt = [
+        {
+          role: 'user',
+          parts: [{
+            text: `Inicia la sesión ahora. Realiza una pequeña evaluación conversacional de mi nivel mediante una situación cotidiana (${state.scenario}). Salúdame brevemente en inglés estadounidense natural y hazme UNA sola pregunta sencilla y cotidiana para empezar a hablar. No des explicaciones ni listas.`
+          }]
+        }
+      ];
+
+      const reply = await callGeminiAPI(kickoffPrompt);
+      removeTypingIndicator();
+
+      const coachMsg = { role: 'model', text: reply, timestamp: formatTime() };
+      state.chatHistory.push({ role: 'model', parts: [{ text: reply }] });
+      renderMessage(coachMsg);
+
+      if (state.autoSpeak) {
+        speakText(reply);
+      }
+    }
+
+    async function sendUserMessage(overrideText = null) {
+      const inputEl = document.getElementById('user-input');
+      const text = (overrideText !== null ? overrideText : inputEl.value).trim();
+      if (!text) return;
+
+      if (overrideText === null) {
+        inputEl.value = '';
+        inputEl.style.height = 'auto';
+      }
+
+      const userMsg = { role: 'user', text, timestamp: formatTime() };
+      renderMessage(userMsg);
+      state.chatHistory.push({ role: 'user', parts: [{ text }] });
+
+      showTypingIndicator();
+      const reply = await callGeminiAPI(state.chatHistory);
+      removeTypingIndicator();
+
+      const coachMsg = { role: 'model', text: reply, timestamp: formatTime() };
+      state.chatHistory.push({ role: 'model', parts: [{ text: reply }] });
+      renderMessage(coachMsg);
+
+      if (state.autoSpeak) {
+        speakText(reply);
+      }
+    }
+
+    function triggerHelpHint() {
+      sendUserMessage("Sorry, I didn't quite catch that. Could you explain it using simpler English and a quick example?");
+    }
+
+    function changeScenario(newScenario) {
+      state.scenario = newScenario;
+      showToast(`Escenario cambiado: ${newScenario}`);
+      startInitialAssessment();
+    }
+
+    function handleInputKeydown(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendUserMessage();
+      }
+    }
+
+    // =========================================================================
+    // 6. SHADOWING & PRONUNCIATION LAB
+    // =========================================================================
+    function renderShadowingChunks() {
+      const grid = document.getElementById('chunks-grid');
+      grid.innerHTML = '';
+
+      SHADOWING_CHUNKS.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = "p-4 rounded-xl bg-white dark:bg-studio-900 border border-slate-200 dark:border-slate-800 hover:border-blue-500 transition cursor-pointer flex flex-col justify-between gap-2";
+        card.onclick = () => selectShadowingChunk(item);
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <p class="font-bold text-sm text-slate-900 dark:text-white">"${item.phrase}"</p>
+            <button onclick="event.stopPropagation(); speakText('${item.phrase.replace(/'/g, "\\'")}', 1.0)" class="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 hover:bg-blue-600 hover:text-white flex items-center justify-center shrink-0 transition">
+              <i class="fa-solid fa-volume-high text-xs"></i>
+            </button>
+          </div>
+          <p class="text-xs font-mono text-emerald-600 dark:text-emerald-400">${item.linking}</p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">${item.context}</p>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function selectShadowingChunk(item) {
+      currentShadowChunk = item;
+      document.getElementById('shadow-phrase-text').textContent = `"${item.phrase}"`;
+      document.getElementById('shadow-phrase-linking').textContent = `Ritmo y unión: ${item.linking}`;
+      document.getElementById('shadow-phrase-context').textContent = `Uso natural: ${item.context}`;
+      document.getElementById('shadow-feedback').textContent = "Escucha primero y luego graba tu imitación.";
+      speakText(item.phrase, 1.0);
+    }
+
+    function sendToShadowingLab(text) {
+      // Extract the last sentence or question for focused shadowing
+      const sentences = text.match(/[^.!?]+[.!?]+/g) || [text];
+      const target = sentences[sentences.length - 1].trim();
+      selectShadowingChunk({
+        phrase: target,
+        linking: "Escucha el ritmo y une las palabras sin pausas robóticas.",
+        context: "Frase extraída directamente de tu conversación actual."
+      });
+      switchTab('shadowing');
+    }
+
+    function playShadowing(rate) {
+      speakText(currentShadowChunk.phrase, rate);
+    }
+
+    function practiceShadowingMic() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        showToast("Tu navegador no soporta micrófono para Shadowing.");
+        return;
+      }
+
+      window.speechSynthesis.cancel();
+      const btn = document.getElementById('shadow-mic-btn');
+      const label = document.getElementById('shadow-mic-label');
+      const feedback = document.getElementById('shadow-feedback');
+
+      shadowRecognition = new SpeechRecognition();
+      shadowRecognition.lang = 'en-US';
+      shadowRecognition.interimResults = false;
+
+      shadowRecognition.onstart = () => {
+        btn.classList.add('mic-recording');
+        label.textContent = "Escuchando tu imitación...";
+      };
+
+      shadowRecognition.onresult = (e) => {
+        const spoken = e.results[0][0].transcript;
+        const targetClean = currentShadowChunk.phrase.toLowerCase().replace(/[^a-z0-9\s]/g, '').trim();
+        const spokenClean = spoken.toLowerCase().replace(/[^a-z0-9\s]/g, '').trim();
+
+        if (spokenClean === targetClean) {
+          feedback.innerHTML = `<span class="text-emerald-500 font-bold"><i class="fa-solid fa-check-circle mr-1"></i>¡Excelente claridad!</span> Dijiste: "${spoken}". Ahora inténtalo a 1.2x.`;
+        } else {
+          feedback.innerHTML = `<span class="text-amber-500 font-semibold">Capté:</span> "${spoken}". Compáralo con el ritmo original y vuelve a intentarlo.`;
+        }
+      };
+
+      shadowRecognition.onerror = () => {
+        feedback.textContent = "No pude escucharte bien. Acércate al micrófono e intenta de nuevo.";
+      };
+
+      shadowRecognition.onend = () => {
+        btn.classList.remove('mic-recording');
+        label.textContent = "Grabar mi imitación (Shadowing)";
+      };
+
+      shadowRecognition.start();
+    }
+
+    // =========================================================================
+    // 7. SPACED REPETITION, ACTIVE RECALL & 5-SESSION EVALUATION
+    // =========================================================================
+    function renderMemoryLists() {
+      const expList = document.getElementById('expressions-list');
+      const sidebarExp = document.getElementById('sidebar-expressions');
+      expList.innerHTML = '';
+      sidebarExp.innerHTML = '';
+
+      document.getElementById('saved-count').textContent = state.expressions.length;
+
+      state.expressions.forEach((item, index) => {
+        const isMastered = item.status === 'mastered';
+        const li = document.createElement('li');
+        li.className = "p-2.5 rounded-xl bg-slate-50 dark:bg-studio-950 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2";
+        li.innerHTML = `
+          <div>
+            <p class="font-bold text-slate-800 dark:text-slate-100">"${item.phrase}"</p>
+            <p class="text-[11px] text-slate-500">${item.context}</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="speakText('${item.phrase.replace(/'/g, "\\'")}', 1.0)" class="p-1.5 rounded-lg bg-slate-200/70 dark:bg-studio-800 text-slate-600 dark:text-slate-300 hover:text-blue-500">
+              <i class="fa-solid fa-volume-high"></i>
+            </button>
+            <button onclick="toggleExpressionStatus(${index})" class="px-2 py-1 rounded-lg text-[10px] font-bold ${isMastered ? 'bg-emerald-500/15 text-emerald-500' : 'bg-amber-500/15 text-amber-500'}">
+              ${isMastered ? 'Dominada' : 'En práctica'}
+            </button>
+          </div>
+        `;
+        expList.appendChild(li);
+
+        // Sidebar compact card
+        const sideCard = document.createElement('div');
+        sideCard.className = "p-2.5 rounded-xl bg-slate-50 dark:bg-studio-800/50 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2";
+        sideCard.innerHTML = `
+          <span class="text-xs font-medium truncate">"${item.phrase}"</span>
+          <button onclick="speakText('${item.phrase.replace(/'/g, "\\'")}', 1.0)" class="text-blue-500 hover:text-blue-400 shrink-0">
+            <i class="fa-solid fa-play text-[10px]"></i>
+          </button>
+        `;
+        sidebarExp.appendChild(sideCard);
+      });
+
+      // Render Recurring Errors
+      const errList = document.getElementById('errors-list');
+      errList.innerHTML = '';
+      state.recurringErrors.forEach(err => {
+        const li = document.createElement('li');
+        li.className = "p-2.5 rounded-xl bg-rose-500/5 border border-rose-500/20 text-slate-700 dark:text-slate-300";
+        li.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-rose-500 mr-1.5"></i>${err.pattern}`;
+        errList.appendChild(li);
+      });
+
+      // Update Session Indicators
+      updateSessionBadges();
+    }
+
+    function updateSessionBadges() {
+      const s = state.sessionNumber;
+      document.getElementById('header-session-num').textContent = s;
+      document.getElementById('mob-session-badge').textContent = `${s}/5`;
+      document.getElementById('sidebar-session-badge').textContent = `Sesión ${s} / 5`;
+      document.getElementById('eval-session-count').textContent = s;
+      document.getElementById('sidebar-progress-fill').style.width = `${(s / 5) * 100}%`;
+
+      const stepsBar = document.getElementById('session-steps-bar');
+      stepsBar.innerHTML = '';
+      for (let i = 1; i <= 5; i++) {
+        const active = i <= s;
+        stepsBar.innerHTML += `
+          <div class="h-2.5 rounded-full ${active ? 'bg-indigo-600' : 'bg-slate-200 dark:bg-studio-800'} transition-all" title="Sesión ${i}"></div>
+        `;
+      }
+    }
+
+    function toggleExpressionStatus(idx) {
+      state.expressions[idx].status = state.expressions[idx].status === 'mastered' ? 'learning' : 'mastered';
+      localStorage.setItem('aec_expressions', JSON.stringify(state.expressions));
+      renderMemoryLists();
+    }
+
+    function saveExpressionFromText(text) {
+      const shortPhrase = text.length > 65 ? text.slice(0, 62) + '...' : text;
+      state.expressions.unshift({
+        phrase: shortPhrase,
+        linking: "Práctica de ritmo natural",
+        context: `Guardada en Sesión ${state.sessionNumber}`,
+        status: "learning"
+      });
+      localStorage.setItem('aec_expressions', JSON.stringify(state.expressions));
+      renderMemoryLists();
+      showToast("Expresión guardada en tu memoria espaciada");
+    }
+
+    function nextRecallChallenge() {
+      state.recallIndex = (state.recallIndex + 1) % RECALL_CHALLENGES.length;
+      const item = RECALL_CHALLENGES[state.recallIndex];
+      document.getElementById('recall-prompt').textContent = item.prompt;
+      const ansEl = document.getElementById('recall-answer');
+      ansEl.textContent = `"${item.answer}"`;
+      ansEl.classList.add('hidden');
+    }
+
+    function revealRecallAnswer() {
+      const ansEl = document.getElementById('recall-answer');
+      ansEl.classList.remove('hidden');
+      const item = RECALL_CHALLENGES[state.recallIndex];
+      speakText(item.answer, 1.0);
+    }
+
+    function startNewSession() {
+      state.sessionNumber = state.sessionNumber >= 5 ? 1 : state.sessionNumber + 1;
+      localStorage.setItem('aec_session_num', state.sessionNumber.toString());
+      updateSessionBadges();
+
+      if (state.sessionNumber === 5) {
+        showToast("¡Llegaste a la Sesión 5! Evaluación práctica disponible.");
+      } else {
+        showToast(`Iniciando Sesión ${state.sessionNumber} de 5 con repetición espaciada`);
+      }
+      startInitialAssessment();
+    }
+
+    async function generateFiveSessionEvaluation() {
+      const box = document.getElementById('evaluation-result-box');
+      box.innerHTML = `<div class="flex items-center gap-2 text-indigo-500 font-semibold"><i class="fa-solid fa-spinner fa-spin"></i> Analizando tu historial conversacional según los 7 criterios...</div>`;
+
+      const evalPrompt = [
+        ...state.chatHistory,
+        {
+          role: 'user',
+          parts: [{
+            text: `Realiza ahora la EVALUACIÓN PRÁCTICA DE PROGRESO (Punto 10 de mis instrucciones) basada en nuestra conversación hasta ahora. Evalúa honestamente del 1 al 10 cada uno de los 7 criterios:
+1. Comprensión de preguntas
+2. Capacidad para responder espontáneamente
+3. Fluidez y pausas al hablar
+4. Pronunciación e inteligibilidad
+5. Construcción de oraciones
+6. Uso de expresiones naturales
+7. Capacidad para mantener una conversación
+Sé honesto, claro y dame 1 recomendación práctica inmediata en español para la siguiente sesión.`
+          }]
+        }
+      ];
+
+      const evaluationText = await callGeminiAPI(evalPrompt);
+      box.innerHTML = `<div class="prose dark:prose-invert max-w-none text-xs sm:text-sm leading-relaxed whitespace-pre-line">${escapeHTML(evaluationText)}</div>`;
+    }
+
+    // =========================================================================
+    // 8. UI CONTROLS, TABS, THEME & PROMPT MODAL
+    // =========================================================================
+    function switchTab(tabName) {
+      ['conversation', 'shadowing', 'memory'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.add('hidden');
+        const btn = document.getElementById(`tab-${t}`);
+        if (btn) {
+          btn.classList.remove('bg-white', 'dark:bg-studio-900', 'text-blue-600', 'dark:text-blue-400', 'shadow-sm');
+          btn.classList.add('text-slate-600', 'dark:text-slate-400');
+        }
+        const mobBtn = document.getElementById(`mob-tab-${t}`);
+        if (mobBtn) {
+          mobBtn.classList.remove('text-blue-600', 'dark:text-blue-400', 'border-b-2', 'border-blue-600');
+          mobBtn.classList.add('text-slate-500', 'dark:text-slate-400');
+        }
+      });
+
+      document.getElementById(`view-${tabName}`).classList.remove('hidden');
+      const activeBtn = document.getElementById(`tab-${tabName}`);
+      if (activeBtn) {
+        activeBtn.classList.add('bg-white', 'dark:bg-studio-900', 'text-blue-600', 'dark:text-blue-400', 'shadow-sm');
+        activeBtn.classList.remove('text-slate-600', 'dark:text-slate-400');
+      }
+      const activeMobBtn = document.getElementById(`mob-tab-${tabName}`);
+      if (activeMobBtn) {
+        activeMobBtn.classList.add('text-blue-600', 'dark:text-blue-400', 'border-b-2', 'border-blue-600');
+        activeMobBtn.classList.remove('text-slate-500', 'dark:text-slate-400');
+      }
+    }
+
+    function setSpeechRate(rate) {
+      state.speechRate = rate;
+      document.querySelectorAll('.rate-btn').forEach(btn => {
+        if (parseFloat(btn.dataset.rate) === rate) {
+          btn.classList.add('bg-blue-600', 'text-white', 'font-semibold');
+          btn.classList.remove('text-slate-500', 'dark:text-slate-400');
+        } else {
+          btn.classList.remove('bg-blue-600', 'text-white', 'font-semibold');
+          btn.classList.add('text-slate-500', 'dark:text-slate-400');
+        }
+      });
+      showToast(`Velocidad de voz ajustada a ${rate}x`);
+    }
+
+    function toggleAutoSpeak() {
+      state.autoSpeak = !state.autoSpeak;
+      const btn = document.getElementById('btn-autospeak');
+      if (state.autoSpeak) {
+        btn.innerHTML = '<i class="fa-solid fa-volume-high text-sm"></i>';
+        btn.classList.add('text-blue-600', 'dark:text-blue-400');
+        showToast("Lectura automática activada");
+      } else {
+        window.speechSynthesis.cancel();
+        btn.innerHTML = '<i class="fa-solid fa-volume-xmark text-sm"></i>';
+        btn.classList.remove('text-blue-600', 'dark:text-blue-400');
+        showToast("Lectura automática silenciada");
+      }
+    }
+
+    function toggleTheme() {
+      document.documentElement.classList.toggle('dark');
+    }
+
+    function openPromptModal() {
+      document.getElementById('system-prompt-editor').value = state.systemPrompt;
+      document.getElementById('prompt-modal').classList.remove('hidden');
+    }
+
+    function closePromptModal() {
+      document.getElementById('prompt-modal').classList.add('hidden');
+    }
+
+    function saveSystemPrompt() {
+      const updated = document.getElementById('system-prompt-editor').value.trim();
+      if (updated) {
+        state.systemPrompt = updated;
+        localStorage.setItem('aec_system_prompt', updated);
+        showToast("Instrucciones del entrenador actualizadas");
+        closePromptModal();
+      }
+    }
+
+    function resetSystemPrompt() {
+      state.systemPrompt = DEFAULT_SYSTEM_PROMPT;
+      document.getElementById('system-prompt-editor').value = DEFAULT_SYSTEM_PROMPT;
+      localStorage.setItem('aec_system_prompt', DEFAULT_SYSTEM_PROMPT);
+      showToast("Prompt original restaurado");
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2800);
+    }
+
+    function escapeHTML(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // =========================================================================
+    // 9. INITIALIZATION ON WINDOW LOAD
+    // =========================================================================
+    window.onload = function () {
+      initSpeechRecognition();
+      renderShadowingChunks();
+      renderMemoryLists();
+      startInitialAssessment();
+    };
+  </script>
+</body>
+</html>
